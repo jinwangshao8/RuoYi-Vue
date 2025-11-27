@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.SysPdfImageMapper">
+    <resultMap type="SysPdfImage" id="SysPdfImageResult">
+        <id     property="imageId"       column="image_id"      />
+        <result property="pdfId"         column="pdf_id"        />
+        <result property="pageNumber"    column="page_number"   />
+        <result property="imageFileName" column="image_file_name" />
+        <result property="imageFilePath" column="image_file_path" />
+        <result property="imageFileSize" column="image_file_size" />
+        <result property="imageWidth"    column="image_width"    />
+        <result property="imageHeight"   column="image_height"   />
+        <result property="status"        column="status"         />
+        <result property="remark"        column="remark"         />
+        <result property="createBy"      column="create_by"      />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"      column="update_by"      />
+        <result property="updateTime"    column="update_time"    />
+        <result property="delFlag"       column="del_flag"       />
+    </resultMap>
+
+    <sql id="selectSysPdfImageVo">
+        select image_id, pdf_id, page_number, image_file_name, image_file_path, image_file_size, image_width, image_height, status, remark, create_by, create_time, update_by, update_time, del_flag from sys_pdf_image
+    </sql>
+
+    <select id="selectSysPdfImageByImageId" parameterType="Long" resultMap="SysPdfImageResult">
+        <include refid="selectSysPdfImageVo" />
+        where image_id = #{imageId} and del_flag = '0'
+    </select>
+
+    <select id="selectSysPdfImageList" parameterType="SysPdfImage" resultMap="SysPdfImageResult">
+        <include refid="selectSysPdfImageVo" />
+        where del_flag = '0'
+        <if test="pdfId != null">
+            AND pdf_id = #{pdfId}
+        </if>
+        <if test="pageNumber != null">
+            AND page_number = #{pageNumber}
+        </if>
+        <if test="status != null  and status != ''">
+            AND status = #{status}
+        </if>
+        order by page_number asc
+    </select>
+
+    <select id="selectSysPdfImageByPdfId" parameterType="Long" resultMap="SysPdfImageResult">
+        <include refid="selectSysPdfImageVo" />
+        where pdf_id = #{pdfId} and del_flag = '0'
+        order by page_number asc
+    </select>
+
+    <insert id="insertSysPdfImage" parameterType="SysPdfImage" useGeneratedKeys="true" keyProperty="imageId">
+        insert into sys_pdf_image
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="pdfId != null">pdf_id,</if>
+            <if test="pageNumber != null">page_number,</if>
+            <if test="imageFileName != null and imageFileName != ''">image_file_name,</if>
+            <if test="imageFilePath != null and imageFilePath != ''">image_file_path,</if>
+            <if test="imageFileSize != null">image_file_size,</if>
+            <if test="imageWidth != null">image_width,</if>
+            <if test="imageHeight != null">image_height,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="remark != null and remark != ''">remark,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            create_time,
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="pdfId != null">#{pdfId},</if>
+            <if test="pageNumber != null">#{pageNumber},</if>
+            <if test="imageFileName != null and imageFileName != ''">#{imageFileName},</if>
+            <if test="imageFilePath != null and imageFilePath != ''">#{imageFilePath},</if>
+            <if test="imageFileSize != null">#{imageFileSize},</if>
+            <if test="imageWidth != null">#{imageWidth},</if>
+            <if test="imageHeight != null">#{imageHeight},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="remark != null and remark != ''">#{remark},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            sysdate(),
+        </trim>
+    </insert>
+
+    <insert id="batchInsertSysPdfImage" parameterType="java.util.List">
+        insert into sys_pdf_image(pdf_id, page_number, image_file_name, image_file_path, image_file_size, image_width, image_height, status, create_by, create_time)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.pdfId}, #{item.pageNumber}, #{item.imageFileName}, #{item.imageFilePath}, #{item.imageFileSize}, #{item.imageWidth}, #{item.imageHeight}, #{item.status}, #{item.createBy}, sysdate())
+        </foreach>
+    </insert>
+
+    <update id="updateSysPdfImage" parameterType="SysPdfImage">
+        update sys_pdf_image
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="pdfId != null">pdf_id = #{pdfId},</if>
+            <if test="pageNumber != null">page_number = #{pageNumber},</if>
+            <if test="imageFileName != null and imageFileName != ''">image_file_name = #{imageFileName},</if>
+            <if test="imageFilePath != null and imageFilePath != ''">image_file_path = #{imageFilePath},</if>
+            <if test="imageFileSize != null">image_file_size = #{imageFileSize},</if>
+            <if test="imageWidth != null">image_width = #{imageWidth},</if>
+            <if test="imageHeight != null">image_height = #{imageHeight},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="remark != null and remark != ''">remark = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate(),
+        </trim>
+        where image_id = #{imageId}
+    </update>
+
+    <delete id="deleteSysPdfImageByImageId" parameterType="Long">
+        update sys_pdf_image set del_flag = '2' where image_id = #{imageId}
+    </delete>
+
+    <delete id="deleteSysPdfImageByPdfId" parameterType="Long">
+        update sys_pdf_image set del_flag = '2' where pdf_id = #{pdfId}
+    </delete>
+
+    <delete id="deleteSysPdfImageByImageIds" parameterType="String">
+        update sys_pdf_image set del_flag = '2' where image_id in 
+        <foreach item="imageId" collection="array" open="(" separator="," close=")">
+            #{imageId}
+        </foreach>
+    </delete>
+</mapper>
